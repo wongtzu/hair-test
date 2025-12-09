@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>臺南市國中技藝競賽【美髮主題】模擬測驗 (20題)</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f7f6;
+            color: #333;
+            text-align: center;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #e91e63;
+            border-bottom: 2px solid #f8bbd0;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+        #quiz-area {
+            min-height: 400px;
+            text-align: left;
+        }
+        .question-text {
+            font-size: 1.25em;
+            margin-bottom: 20px;
+            font-weight: bold;
+            line-height: 1.6;
+        }
+        .options button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            background-color: #ffb74d; /* 暖橘色 */
+            color: #333;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            text-align: left;
+        }
+        .options button:hover:not(:disabled) {
+            background-color: #ffa726;
+            transform: translateY(-2px);
+        }
+        .options button:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        /* Feedback Colors */
+        .options button.correct {
+            background-color: #4caf50; /* 綠色 - 正確 */
+            color: white;
+            font-weight: bold;
+        }
+        .options button.incorrect {
+            background-color: #f44336; /* 紅色 - 錯誤 */
+            color: white;
+            font-weight: bold;
+        }
+
+        #feedback {
+            margin: 15px 0;
+            font-size: 1.1em;
+            font-weight: bold;
+            min-height: 30px;
+        }
+
+        #next-btn, #start-btn {
+            padding: 12px 25px;
+            font-size: 1.2em;
+            background-color: #e91e63;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        #next-btn:hover, #start-btn:hover {
+            background-color: #c2185b;
+        }
+
+        /* Results and History Styling */
+        #results-area, #history-area {
+            margin-top: 30px;
+            padding: 20px;
+            border-top: 1px dashed #ccc;
+            text-align: center;
+        }
+        #results-area p {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #3f51b5;
+        }
+        #history-area h2 {
+            color: #009688;
+            margin-bottom: 15px;
+        }
+        #history-list {
+            list-style: none;
+            padding: 0;
+        }
+        #history-list li {
+            background: #f0f0f0;
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 1em;
+        }
+        #progress {
+            font-size: 1em;
+            color: #e91e63;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>美髮主題學科模擬測驗</h1>
+        <div id="quiz-area">
+            <button id="start-btn" onclick="startQuiz()">開始測驗 (共 20 題)</button>
+        </div>
+        
+        <div id="results-area" style="display:none;">
+            <h2>測驗完成！</h2>
+            <p id="final-score"></p>
+            <button onclick="startQuiz()">重新測驗</button>
+        </div>
+
+        <div id="history-area">
+            <h2>測驗成績紀錄</h2>
+            <ul id="history-list">
+                </ul>
+        </div>
+    </div>
+
+    <script>
+        // ----------------------------------------------------------------
+        // 1. 完整的 200 題美髮主題題庫資料 (JSON 格式)
+        // ----------------------------------------------------------------
+        const questionsData = [
+            { "id": 1, "question": "標準冷燙的分區法為", "options": ["8區", "9區", "10區", "12區"], "answer": 3 },
+            { "id": 2, "question": "燙髮用捲棒的材質以採用", "options": ["木質", "塑膠", "玻璃", "金屬"], "answer": 2 },
+            { "id": 3, "question": "一般人的毛髮總數大約", "options": ["5萬根", "10萬根", "15萬根", "20萬根"], "answer": 2 },
+            { "id": 4, "question": "應有許可字號之化粧品為", "options": ["髮蠟", "美髮水", "染髮劑", "剃鬍膏"], "answer": 3 },
+            { "id": 5, "question": "剪髮後碎髮應如何處理", "options": ["棄於地面", "用紙包妥予以焚燒", "隨時倒入有蓋之容器內", "倒入排水溝用水沖掉"], "answer": 3 },
+            { "id": 6, "question": "下列那一種水是最好的飲用水", "options": ["泉水", "河水", "雨水", "自來水"], "answer": 4 },
+            { "id": 7, "question": "燙後發現漏捲時", "options": ["再行補燙", "不予理會", "不影響", "剪掉"], "answer": 1 },
+            { "id": 8, "question": "經常梳理頭髮對血液循環有助益,也可使毛髮", "options": ["易斷裂", "易分叉", "增加髮量", "促進生長"], "answer": 4 },
+            { "id": 9, "question": "躺式洗髮用那一種按摩清洗頭髮", "options": ["叩打法", "振動法", "壓迫法", "強擦法"], "answer": 4 },
+            { "id": 10, "question": "最常用的美髮製品", "options": ["洗髮劑", "冷燙劑", "染髮劑", "定型劑"], "answer": 1 },
+            { "id": 11, "question": "關於編髮的分區,何者錯誤?", "options": ["依髮型設計的需要將頭髮分區", "分區線要清楚", "分區線只能隱藏,不可以顯露", "暫時不操作的分區應固定好,避免影響操作區"], "answer": 3 },
+            { "id": 12, "question": "電鉗操作所需要的溫度取決於", "options": ["電鉗的種類", "髮質", "操作的速度", "電鉗的大小"], "answer": 2 },
+            { "id": 13, "question": "抗屑專用洗髮精,其成分通常含有", "options": ["高蛋白PPT", "穩定劑", "Z. P.", "硫磺質"], "answer": 3 },
+            { "id": 14, "question": "皮脂中某些化學物質經太陽照射後形成", "options": ["維生素A", "維生素B", "維生素C", "維生素D"], "answer": 4 },
+            { "id": 15, "question": "電鉗使用完畢應", "options": ["馬上收起來", "放於工作檯", "拔掉插頭", "關閉開關"], "answer": 4 },
+            { "id": 16, "question": "油性頭皮在刷髮時,力道應", "options": ["重", "輕", "輕、重交替", "隨興"], "answer": 2 },
+            { "id": 17, "question": "洗髮沖水時應用", "options": ["溫水", "燙水", "冷水", "冰水"], "answer": 1 },
+            { "id": 18, "question": "關於編髮的敘述,何者錯誤?", "options": ["能編出局部點綴性的髮型", "不能編出全頭式整體的髮型", "能展現個人獨特美感", "能增加頭髮造型的變化"], "answer": 2 },
+            { "id": 19, "question": "彈性佳的頭髮通常維持燙後良好效果時間會", "options": ["較短", "適中", "較長", "差別不大"], "answer": 3 },
+            { "id": 20, "question": "髮油的原料", "options": ["植物油、礦物油、動物油", "植物油、沙拉油、動物油", "乳質油、植物油、動物油", "汽油、植物油、礦物油"], "answer": 1 },
+            { "id": 21, "question": "護髮或染髮時,最常用於塗勻產品的工具是", "options": ["染髮刷", "尖尾梳", "小板梳", "刮梳"], "answer": 1 },
+            { "id": 22, "question": "燙捲的頭髮,經常吹直會", "options": ["光澤", "傷害", "漂亮", "不影響髮質"], "answer": 2 },
+            { "id": 23, "question": "區別乾性髮質的方法,何者為非", "options": ["洗後一星期仍不會油膩", "會出現乾燥的頭皮屑", "耳後污垢乾性", "洗後兩天會有油膩的感覺"], "answer": 4 },
+            { "id": 24, "question": "冷燙時分區的目的", "options": ["美觀好看", "顧客要求", "操作方便", "增加捲度"], "answer": 3 },
+            { "id": 25, "question": "手持吹風機吹頭髮,應該由髮根吹至", "options": ["頭皮", "髮幹", "髮中", "髮尾"], "answer": 4 },
+            { "id": 26, "question": "按摩指壓前的準備,何者錯誤?", "options": ["將雙手洗乾淨", "將戒指、手錶取下", "將指甲剪短", "擦指甲油"], "answer": 4 },
+            { "id": 27, "question": "何者不是按摩指壓時應有的感覺?", "options": ["感覺舒服", "感覺痠或麻", "感覺脹或痛", "感覺呼吸困難"], "answer": 4 },
+            { "id": 28, "question": "為客人洗髮時應隨時保持挺直而讓手腕之移動達到洗髮的效果的部位是", "options": ["背部", "頭部", "腳部", "手部"], "answer": 1 },
+            { "id": 29, "question": "施行按摩指壓後適合用何種水溫洗手?", "options": ["溫水", "冷水", "熱水", "冰水"], "answer": 1 },
+            { "id": 30, "question": "洗髮時應在何處起泡沫", "options": ["前頭部", "頂部", "側部", "後頭部"], "answer": 2 },
+            { "id": 31, "question": "髮質柔順容易梳理是", "options": ["受損髮質", "缺乏彈性髮質", "乾性髮質", "健康髮質"], "answer": 4 },
+            { "id": 32, "question": "皮膚對於冷熱碰觸有所反應,因為它有", "options": ["血液", "神經", "淋巴液", "汗腺及油脂"], "answer": 2 },
+            { "id": 33, "question": "施行燙髮時的第一步驟是", "options": ["使用第一劑", "診斷髮質", "捲髮", "剪髮"], "answer": 2 },
+            { "id": 34, "question": "下列哪一個部位不適合施行指壓?", "options": ["指腹", "拇指球", "小指球", "指甲"], "answer": 4 },
+            { "id": 35, "question": "最不恰當的洗髮方式是", "options": ["圓爪刷洗", "搓洗", "指腹洗", "按摩洗"], "answer": 1 },
+            { "id": 36, "question": "毛髮的鱗片張口重疊方向應是", "options": ["髮根朝髮尾", "髮尾朝髮根", "髮根無開口", "髮尾任意重疊"], "answer": 1 },
+            { "id": 37, "question": "以輕握空拳或兩手合掌方式有節奏的叩打須按摩指壓之部位之按摩指壓方法為", "options": ["輕擦法", "揉撚法", "扣打法", "振動法"], "answer": 3 },
+            { "id": 38, "question": "洗髮的主要目的,在於", "options": ["使髮型更容易梳理", "清潔頭髮及頭皮", "治療脫髮症", "使頭皮柔軟"], "answer": 2 },
+            { "id": 39, "question": "美髮從業人員從顧客進門到出門宜使顧客感覺", "options": ["冷淡", "陰沈", "賓至如歸", "不受重視"], "answer": 3 },
+            { "id": 40, "question": "有利於髮質的營養素", "options": ["醣類", "碳水化合物", "蛋白質食物", "澱粉"], "answer": 3 },
+            { "id": 41, "question": "容易產生油垢的頭髮屬", "options": ["乾性", "中性", "油性", "酸性"], "answer": 3 },
+            { "id": 42, "question": "毛髮的主要成分是", "options": ["碳水化合物", "脂肪", "重金屬", "蛋白質"], "answer": 4 },
+            { "id": 43, "question": "下列何者適合施行按摩指壓?", "options": ["開刀後", "孕婦", "肩膀痠痛者", "有外傷者"], "answer": 3 },
+            { "id": 44, "question": "選擇洗髮劑的首要條件為", "options": ["香味", "價格", "名牌", "適合髮質"], "answer": 4 },
+            { "id": 45, "question": "洗髮沖水時應注意事項,以下何者為非", "options": ["衣服是否沖濕", "耳朵是否進水", "保持適當距離", "對客人品頭論足"], "answer": 4 },
+            { "id": 46, "question": "頭髮的成份蛋白質佔頭髮的百分比", "options": ["57%", "67%", "97%", "37%"], "answer": 3 },
+            { "id": 47, "question": "一般梳子材質可用何者來製造", "options": ["玻璃", "橡皮", "錫", "硬塑膠"], "answer": 4 },
+            { "id": 48, "question": "頭髮含有較多的元素是", "options": ["碳", "氧", "硫", "氮"], "answer": 1 },
+            { "id": 49, "question": "標準燙髮應", "options": ["直線燙", "圓形燙", "分區燙", "任意燙"], "answer": 3 },
+            { "id": 50, "question": "較適合用於後頸部的按摩指壓手法為", "options": ["二指壓", "三指壓", "拇指-四指對立壓", "掌壓"], "answer": 3 },
+            { "id": 51, "question": "較適合手指、足趾的按摩指壓手法為", "options": ["二指壓", "三指壓", "拇指-四指對立壓", "掌壓"], "answer": 1 },
+            { "id": 52, "question": "吹髮或逆梳能撐住髮型之力量其重心應放在", "options": ["髮根處", "髮量", "髮莖", "髮梢"], "answer": 1 },
+            { "id": 53, "question": "身體上四處可見毛髮,下列那一部份有毛髮", "options": ["手掌", "腳掌", "眼皮", "嘴唇"], "answer": 3 },
+            { "id": 54, "question": "使用手持式吹風機時,最適宜與頭髮的距離為", "options": ["5至10公分", "10至20公分", "20至30公分", "30公分以下"], "answer": 1 },
+            { "id": 55, "question": "有「毛髮之母」之稱的是", "options": ["毛幹", "毛根", "毛乳頭", "根鞘"], "answer": 3 },
+            { "id": 56, "question": "具有穩定染髮顏色的洗髮精為何種專用洗髮精?", "options": ["中性髮", "乾性髮", "受損髮", "酸性平衡"], "answer": 4 },
+            { "id": 57, "question": "燙髮時橡皮圈的套法應是", "options": ["內鬆外緊", "內緊外鬆", "上鬆下緊", "下鬆上緊"], "answer": 1 },
+            { "id": 58, "question": "使用洗髮精洗頭跟頭髮的哪一層最有關係", "options": ["表皮層", "皮質層", "髓質層", "髮尾"], "answer": 1 },
+            { "id": 59, "question": "何者不是洗髮服務前最常按壓的部位?", "options": ["頭部", "腿部", "肩背部", "手部"], "answer": 2 },
+            { "id": 60, "question": "毛髮完全脫離毛乳頭是屬於", "options": ["生長期", "活躍期", "退化期", "休止期"], "answer": 4 },
+            { "id": 61, "question": "關於按摩指壓的觀念,何者正確?", "options": ["按摩指壓時所用的力量越大效果越好", "按摩指壓的部位以人體的骨骼為主", "按摩指壓是以手在人體表面的特定部位施予適當刺激的一種技術", "按摩指壓可以治百病"], "answer": 3 },
+            { "id": 62, "question": "標準燙髮C區的捲髮角度是", "options": ["120°以上", "120°~90°", "90°~60°", "60°以下"], "answer": 4 },
+            { "id": 63, "question": "電鉗操作時頭髮應是", "options": ["半濕", "乾的", "濕的", "不一定"], "answer": 2 },
+            { "id": 64, "question": "測試電鉗的溫度要用", "options": ["梳子", "手指頭", "自己的頭髮", "剪下來的頭髮"], "answer": 4 },
+            { "id": 65, "question": "洗髮的目的不包括", "options": ["洗淨頭皮與頭髮", "促進頭髮健康生長", "放鬆精神及止癢", "增加頭髮的香氣"], "answer": 4 },
+            { "id": 66, "question": "皮脂腺分佈最多的是", "options": ["手掌", "臉部", "腳底", "關節"], "answer": 2 },
+            { "id": 67, "question": "容易接受冷燙的頭髮", "options": ["白髮", "粗硬的頭髮", "受損的頭髮", "健康的頭髮"], "answer": 3 },
+            { "id": 68, "question": "沖水時應將蓮蓬頭拉到哪一項於頭的部位,再打開水龍頭", "options": ["低", "高", "上", "一樣"], "answer": 1 },
+            { "id": 69, "question": "剪髮時取髮片要", "options": ["愈厚愈好", "一把抓", "適度的薄度", "愈薄愈好"], "answer": 3 },
+            { "id": 70, "question": "幫顧客圍毛巾時操作者應站在顧客的", "options": ["前面", "左側", "右側", "後面"], "answer": 4 },
+            { "id": 71, "question": "吹髮時若頭髮尚未吹就乾了,必需", "options": ["不管它繼續吹", "不用吹了", "將頭髮適度噴濕再吹", "重洗一次達到較佳的定型效果"], "answer": 3 },
+            { "id": 72, "question": "三股編的外編法是屬於", "options": ["正編", "反編", "內編", "圓形編法"], "answer": 1 },
+            { "id": 73, "question": "要使梳頭順暢,梳頭時應", "options": ["用力梳刷", "由髮根向髮梢梳", "由髮梢向髮根梳", "用冷風邊梳邊吹"], "answer": 2 },
+            { "id": 74, "question": "冷燙中何者具有保護髮尾,並使藥水滲透的均勻", "options": ["冷燙紙", "橡皮圈", "捲棒", "噴水器"], "answer": 1 },
+            { "id": 75, "question": "洗髮用毛巾的選擇何者錯誤?", "options": ["顏色鮮艷", "透氣性佳", "吸水性佳", "素色為宜"], "answer": 1 },
+            { "id": 76, "question": "燙髮還原劑會使頭髮", "options": ["收縮", "膨脹", "變亮", "不變"], "answer": 2 },
+            { "id": 77, "question": "洗髮的時間宜控制在", "options": ["3~5分鐘", "5~10分鐘", "10~15分鐘", "15~20分鐘"], "answer": 3 },
+            { "id": 78, "question": "冷燙之標準分區法,每區寬度應", "options": ["大於捲子長度", "略小於捲子長度", "長短無關", "大於二倍"], "answer": 2 },
+            { "id": 79, "question": "每個人的頭髮因新陳代謝的關係會掉髮,通常每天約掉多少根是正常的", "options": ["10~20根", "20~30根", "50~100根", "100~200根"], "answer": 3 },
+            { "id": 80, "question": "潮濕的毛髮,使用熱度達攝氏幾度則角蛋白質開始變化", "options": ["25度", "35度", "45度", "55度"], "answer": 4 },
+            { "id": 81, "question": "吹風時髮型的蓬鬆度與所持梳子的什麼有密切的關係", "options": ["角度", "大小", "長短", "品質好壞"], "answer": 1 },
+            { "id": 82, "question": "下列有關洗髮的觀念,何者正確?", "options": ["洗髮精應直接倒在顧客的頭皮上起泡", "洗髮時間越久越乾淨", "洗髮操作以指腹按摩方式進行", "洗髮的毛巾只要沒有濕,就可以給下一位顧客使用"], "answer": 3 },
+            { "id": 83, "question": "燙髮作用過度時會產生", "options": ["有波浪的頭髮", "捲捲頭", "脆弱分叉的頭髮", "柔軟的頭髮"], "answer": 3 },
+            { "id": 84, "question": "冷燙劑至少應該有幾劑才能完成燙髮", "options": ["一劑", "二劑", "三劑", "四劑"], "answer": 2 },
+            { "id": 85, "question": "頭髮成長不受那一項影響", "options": ["季節", "味覺", "荷爾蒙", "健康"], "answer": 2 },
+            { "id": 86, "question": "沖水時不須避免沖到顧客的", "options": ["頭皮", "耳朵", "衣領", "臉頰"], "answer": 1 },
+            { "id": 87, "question": "為防止橡皮圈壓到髮根可使用何者挑起橡皮圈", "options": ["冷燙紙", "髮膠", "髮夾", "插銷"], "answer": 4 },
+            { "id": 88, "question": "魚尾編是屬於", "options": ["一股編法", "二股編法", "三股編法", "四股編法"], "answer": 2 },
+            { "id": 89, "question": "燙髮時每束頭髮應如何梳順即可燙出有光澤頭髮", "options": ["髮根梳順", "髮尾梳順", "髮根至髮尾均梳順", "拿起頭髮就捲即可"], "answer": 3 },
+            { "id": 90, "question": "洗髮前不需要做哪一項工作?", "options": ["檢查頭皮有無受傷", "判斷髮質選擇洗髮精", "將顧客的頭髮梳理順暢", "護髮"], "answer": 4 },
+            { "id": 91, "question": "下列選項,何者是長髮大人和小孩普遍使用的一種整髮技術?", "options": ["染髮", "燙髮", "吹風", "編髮"], "answer": 4 },
+            { "id": 92, "question": "直吹內彎髮型時,分區髮片要挑", "options": ["水平線", "斜線", "曲線", "弧線"], "answer": 1 },
+            { "id": 93, "question": "改善美髮營業環境衛生是誰的基本責任", "options": ["衛生機關", "環保機關", "清潔隊員", "美髮工作者"], "answer": 4 },
+            { "id": 94, "question": "下列哪一個不是編髮的重點?", "options": ["取髮角度", "髮流方向", "底盤大小及厚度", "髮質粗細"], "answer": 4 },
+            { "id": 95, "question": "日常的護髮是指正確的哪些日常保養", "options": ["洗髮", "刮髮", "刷髮", "洗髮、刷髮等"], "answer": 4 },
+            { "id": 96, "question": "理想洗髮劑的酸鹼度約在", "options": ["2.8", "4.5", "6.5", "9.5左右"], "answer": 3 },
+            { "id": 97, "question": "冷燙時氧化劑的用量必需與還原劑的用量", "options": ["多", "相等", "少", "不必用"], "answer": 2 },
+            { "id": 98, "question": "較能使客人消除疲勞並達成清洗功效的洗髮方式是", "options": ["抓洗", "圓爪刷洗", "按摩洗", "沖洗"], "answer": 3 },
+            { "id": 99, "question": "編髮完成到髮尾處,應用何種工具做固定?", "options": ["鯊魚夾", "鴨嘴夾", "橡皮筋", "髮膠"], "answer": 3 },
+            { "id": 100, "question": "市面上最常用的洗髮劑", "options": ["粉末洗髮劑", "軟膏狀洗髮劑", "液體狀洗髮劑", "自動噴霧洗髮劑"], "answer": 3 },
+            { "id": 101, "question": "在美髮店內採用最經濟的物理消毒方法為", "options": ["煮沸消毒法", "蒸氣消毒法", "紫外線消毒法", "化學消毒法"], "answer": 1 },
+            { "id": 102, "question": "刷髮用具宜選擇", "options": ["尖尾梳", "針釘梳", "木板梳", "動物鬃梳"], "answer": 4 },
+            { "id": 103, "question": "受損髮尾每星期至少護髮", "options": ["一次", "二次", "三次", "四次"], "answer": 1 },
+            { "id": 104, "question": "頭部七條基準線中,左側側角點連至右側側角點的是", "options": ["正中線", "側中線", "側頭線", "臉際線"], "answer": 4 },
+            { "id": 105, "question": "除去頭髮或頭皮之污垢,使保持清潔所用的美髮用品稱之為", "options": ["肥皂", "清潔劑", "洗髮精", "潤絲精"], "answer": 3 },
+            { "id": 106, "question": "髮捲大小與完成捲度成", "options": ["正比", "反比", "不必比", "隨便比"], "answer": 1 },
+            { "id": 107, "question": "編髮時,尚未操作的分區可用何種工具暫時固定?", "options": ["鯊魚夾或鴨嘴夾", "橡皮筋", "髮夾", "尖尾梳"], "answer": 1 },
+            { "id": 108, "question": "毛髮的生長速率跟下列何者無關?", "options": ["美髮用品", "性別", "年齡", "季節變化"], "answer": 1 },
+            { "id": 109, "question": "洗髮躺椅的椅背上部應比水槽", "options": ["高", "低", "平行", "垂直"], "answer": 1 },
+            { "id": 110, "question": "冷燙或染髮前,坐在冷氣風口,則其完成所需時間", "options": ["快", "慢", "不影響", "均勻"], "answer": 2 },
+            { "id": 111, "question": "防止頭髮分叉應", "options": ["利用高溫烘乾", "用力拉梳", "避免紫外線照射", "多吃油脂類食物"], "answer": 3 },
+            { "id": 112, "question": "頭髮烘乾機適用於何種髮型定型時使用", "options": ["直髮", "捲曲髮型", "波浪髮型", "羽毛剪髮型"], "answer": 2 },
+            { "id": 113, "question": "編髮之注意事項為", "options": ["頭髮要梳順,力量均勻", "髮片厚度要一致", "髮束之鬆緊要適中", "以上皆是"], "answer": 4 },
+            { "id": 114, "question": "洗髮時較容易損傷頭髮的是", "options": ["洗髮膏", "洗髮粉", "洗髮精", "肥皂"], "answer": 4 },
+            { "id": 115, "question": "若要觀察燙髮中頭髮捲曲的程度可使用何者", "options": ["護髮劑", "上第二劑", "試捲", "檢查表面頭髮"], "answer": 3 },
+            { "id": 116, "question": "器具、毛巾之消毒時機為", "options": ["每三天一次", "每二天一次", "每天一次", "每一顧客使用之後"], "answer": 4 },
+            { "id": 117, "question": "沖水時應以何者做N型摩擦", "options": ["指尖", "指腹", "手心", "手刀"], "answer": 2 },
+            { "id": 118, "question": "冷燙時,若以不同角度捲入,其所產生的捲度", "options": ["相同", "不同", "無關", "沒有影響"], "answer": 2 },
+            { "id": 119, "question": "乾性髮專用洗髮精適合給哪種人使用", "options": ["頭髮容易油膩", "頭髮乾燥,油脂分泌不足", "頭髮健康", "頭髮受損的人"], "answer": 2 },
+            { "id": 120, "question": "毛巾使用蒸氣消毒,時間不得少於", "options": ["五分鐘", "十分鐘", "十五分鐘", "二十分鐘以上"], "answer": 2 },
+            { "id": 121, "question": "編髮時,應依照下列何者之方向,服貼著頭皮編髮?", "options": ["底盤大小", "底盤厚度", "髮流", "取髮角度"], "answer": 3 },
+            { "id": 122, "question": "燙髮須在何種情況才能進行", "options": ["頭皮有發炎", "脫毛症", "頭皮和頭髮最健康時", "脆髮"], "answer": 3 },
+            { "id": 123, "question": "燙髮藥水稀釋的作用是適應", "options": ["正常性髮質", "加強捲度", "受損或漂染過的髮質", "較粗硬的髮質"], "answer": 3 },
+            { "id": 124, "question": "關於水槍的使用,何者錯誤?", "options": ["可噴濕頭髮,方便造型", "可當水槍玩噴水遊戲", "使用後應將裡面的水倒掉", "使用後應清洗乾淨"], "answer": 2 },
+            { "id": 125, "question": "標準燙髮時會影響髮尾捲度效果不佳的原因是", "options": ["髮尾過度集中", "髮尾平順捲緊", "張力均衡", "拉力均衡"], "answer": 1 },
+            { "id": 126, "question": "理想的洗髮溫度為", "options": ["23℃~27℃", "27℃~32℃", "32℃~37℃", "38℃~42℃"], "answer": 4 },
+            { "id": 127, "question": "所謂敬業精神就是", "options": ["做一行怨一行", "求實、求進、求新的精神", "打擊同行", "道人是非"], "answer": 2 },
+            { "id": 128, "question": "室內溫度愈高燙髮時間", "options": ["愈短", "愈長", "一樣", "不影響"], "answer": 1 },
+            { "id": 129, "question": "因化學藥品侵蝕及日曬的原因哪一部位的頭髮較易受損", "options": ["瀏海", "頭頂部", "內部", "頸背部"], "answer": 2 },
+            { "id": 130, "question": "冷燙與漂染之時間最好相隔", "options": ["一天", "二天", "三天", "七天"], "answer": 4 },
+            { "id": 131, "question": "燙髮後,使用染髮劑應隔幾天進行", "options": ["1天", "3天", "7天", "無限制"], "answer": 3 },
+            { "id": 132, "question": "蒸氣消毒箱內之中心溫度需多少度以上殺菌效果最好", "options": ["50℃", "60℃", "70℃", "80℃"], "answer": 4 },
+            { "id": 133, "question": "電鉗造型適合用於", "options": ["油性髮質", "中性髮質", "乾性髮質", "任何髮質"], "answer": 4 },
+            { "id": 134, "question": "調整吹風機風速快慢及溫度高低調整的主要依據是", "options": ["髮質", "季節", "室溫", "顧客"], "answer": 1 },
+            { "id": 135, "question": "編髮取髮束的指頭為", "options": ["拇指", "食指", "中指", "小指"], "answer": 4 },
+            { "id": 136, "question": "燙髮時頭頂部分若要膨鬆效果,所持角度", "options": ["150°以上", "120°~90°", "90°~60°", "60°以下"], "answer": 2 },
+            { "id": 137, "question": "理燙髮用具應", "options": ["用完即消毒", "二天消毒", "三天消毒", "不必消毒"], "answer": 1 },
+            { "id": 138, "question": "使用酒精消毒時,機具須完全浸泡至少多少時間以上", "options": ["10分鐘", "15分鐘", "20分鐘", "25分鐘"], "answer": 1 },
+            { "id": 139, "question": "酸性平衡專用洗髮精的PH值約在", "options": ["4.5", "5.5", "6.5", "7.5"], "answer": 2 },
+            { "id": 140, "question": "何者係屬一般化粧品", "options": ["燙髮劑", "染髮劑", "生髮水", "髮蠟"], "answer": 4 },
+            { "id": 141, "question": "電鉗構造主要是圓棒和", "options": ["把手", "接合點", "凸出軸", "凹槽"], "answer": 4 },
+            { "id": 142, "question": "受損的頭髮所能忍受的熱度要比正常髮質為", "options": ["高", "低", "一樣", "不一樣"], "answer": 2 },
+            { "id": 143, "question": "乾性髮的洗髮約", "options": ["每隔1天洗1次", "3~5天洗一次", "每3天洗一次", "每天1次"], "answer": 2 },
+            { "id": 144, "question": "三股編的反編法是屬於", "options": ["正編", "負編", "內編", "角編"], "answer": 3 },
+            { "id": 145, "question": "按摩指壓時所用的力道約為", "options": ["1-2公斤", "3-5公斤", "5-7公斤", "10公斤"], "answer": 2 },
+            { "id": 146, "question": "美容院中聊天的好話題應該是", "options": ["政治性的", "爭議性的", "宗教性的", "非爭議性的"], "answer": 4 },
+            { "id": 147, "question": "手持吹風機在極接近頭髮時,容易傷害髮質,因為溫度可達攝氏幾度以上", "options": ["40°C", "50°C", "60°C", "80°C"], "answer": 4 },
+            { "id": 148, "question": "以適當的力量來回滑動,可使用於按摩指壓前後的方法為", "options": ["輕擦法", "揉撚法", "扣打法", "振動法"], "answer": 1 },
+            { "id": 149, "question": "何處的毛髮,易受外界影響而受損", "options": ["前頭部", "內部", "後頭部", "頸背部"], "answer": 1 },
+            { "id": 150, "question": "使用電鉗須特別注意避免", "options": ["割傷", "扭傷", "燙傷", "電傷"], "answer": 3 },
+            { "id": 151, "question": "配合編髮使用的梳子為", "options": ["大板梳", "尖尾梳", "排骨梳", "圓梳"], "answer": 2 },
+            { "id": 152, "question": "通常夏天人體最適宜的濕度約為", "options": ["30~40%", "40~50%", "50~60%", "60~70%"], "answer": 4 },
+            { "id": 153, "question": "梳頭髮用的髮梳,其質料最好採用", "options": ["鬃毛梳", "鐵梳", "鋁製品梳子", "膠類製品"], "answer": 1 },
+            { "id": 154, "question": "有效的吹出線條髮型的梳子是", "options": ["九排梳", "排骨梳", "圓梳", "小板梳"], "answer": 2 },
+            { "id": 155, "question": "一個完整的髮型,其主要技巧在於", "options": ["梳子的運用", "吹風機的運用", "梳子和吹風機的運用", "雙手的運用"], "answer": 3 },
+            { "id": 156, "question": "從業人員的服務態度應該是", "options": ["和藹可親", "隨隨便便", "馬馬虎虎", "嚴肅"], "answer": 1 },
+            { "id": 157, "question": "編髮技巧中最常用的是", "options": ["三股編髮", "四股編髮", "多股編髮", "緞帶編髮"], "answer": 1 },
+            { "id": 158, "question": "毛髮突出表皮外的部份稱為", "options": ["毛頭", "毛幹", "毛根", "毛乳頭"], "answer": 2 },
+            { "id": 159, "question": "能讓髮束受熱平均,容易塑造出電鉗均勻波紋效果的底盤為", "options": ["三角形", "長方形", "正方形", "半月型"], "answer": 3 },
+            { "id": 160, "question": "天天洗髮或吹髮,長久會造成頭髮", "options": ["失去光澤", "易梳", "髮量增多", "易穩定"], "answer": 1 },
+            { "id": 161, "question": "燙髮時試捲之目的在觀察", "options": ["髮質", "髮色", "髮量", "波浪大小"], "answer": 4 },
+            { "id": 162, "question": "電鉗操作之髮束角度若為120°,可達到何種效果?", "options": ["髮根蓬鬆", "頭髮服貼", "頭髮稀疏", "減少髮量"], "answer": 1 },
+            { "id": 163, "question": "編髮時常用之工具", "options": ["圓梳、尖尾梳", "尖尾梳、大板梳", "鬃毛梳、圓梳", "大板梳、九排梳"], "answer": 2 },
+            { "id": 164, "question": "使用電鉗時,電鉗夾髮處離頭皮至少要有多少公分", "options": ["4公分", "2.5公分", "6公分", "1.5公分"], "answer": 2 },
+            { "id": 165, "question": "美髮技術主要是為", "options": ["自己處理", "公司效勞", "服務顧客", "賺錢"], "answer": 3 },
+            { "id": 166, "question": "三原色不包括", "options": ["紅", "綠", "黃", "藍"], "answer": 2 },
+            { "id": 167, "question": "使用吹風機整髮之前,頭髮必須完全", "options": ["剪過", "糾結", "噴濕", "燙過"], "answer": 3 },
+            { "id": 168, "question": "吹風時較不易吹出層次、線條的髮梳是", "options": ["九排梳", "排骨梳", "圓梳", "S彎梳"], "answer": 4 },
+            { "id": 169, "question": "燙髮後沖水時水壓應如何才不致改變捲度", "options": ["太弱", "適中", "太強", "不影響"], "answer": 2 },
+            { "id": 170, "question": "每一位理燙髮從業人員應至少有白色或素色工作服多少套以上", "options": ["一套", "二套以上", "三套以上", "不須要"], "answer": 2 },
+            { "id": 171, "question": "美髮業是一種直接接觸的服務", "options": ["人與技術", "人與頭髮", "人與美容院", "人與人"], "answer": 4 },
+            { "id": 172, "question": "適用於身體較深的組織,如:腹部、臀部的按摩指壓種類為", "options": ["定點壓法", "移動壓法", "流動壓法", "間歇壓法"], "answer": 1 },
+            { "id": 173, "question": "具有復古、典雅、高貴的電鉗造型為", "options": ["內捲型", "波浪型", "鬈髮型", "外翻型"], "answer": 2 },
+            { "id": 174, "question": "橡皮圈應存放在", "options": ["濕熱處", "太陽照射處", "陰涼處", "麵粉內"], "answer": 3 },
+            { "id": 175, "question": "下列何者為軟水", "options": ["地下水", "河川水", "自來水", "蒸餾水"], "answer": 4 },
+            { "id": 176, "question": "燙髮時標準式分區的兩前側與臉部髮緣線呈", "options": ["相交", "平行", "垂直", "重疊"], "answer": 2 },
+            { "id": 177, "question": "理燙髮美容業者應備有完整的何者以便發生意外時,隨時可運用", "options": ["工具箱", "急救箱", "意見箱", "小費箱"], "answer": 2 },
+            { "id": 178, "question": "燙髮完成,將捲子拆下後用何種產品沖洗頭髮", "options": ["潤絲精", "酸性洗髮精", "強鹼洗髮精", "依顧客喜好"], "answer": 1 },
+            { "id": 179, "question": "下列那一種消毒法是屬於化學消毒法", "options": ["蒸氣消毒法", "紫外線消毒法", "煮沸消毒法", "陽性肥皂液消毒法"], "answer": 4 },
+            { "id": 180, "question": "髮型設計師是流行的帶動者,對新的資訊應要掌握,且隨時如何", "options": ["對自己標準加以強化", "充實或在職進修", "有錢可圖", "得過且過"], "answer": 2 },
+            { "id": 181, "question": "洗髮時至少要打幾次泡沫", "options": ["一次", "二次", "三次", "四次"], "answer": 2 },
+            { "id": 182, "question": "吹風前擦過量髮油會產生", "options": ["易梳理", "易固定成型", "不易成型", "分叉斷裂"], "answer": 3 },
+            { "id": 183, "question": "哪種頭髮較易分叉", "options": ["乾性", "中性", "油性", "酸性"], "answer": 1 },
+            { "id": 184, "question": "理燙髮營業場所應", "options": ["通風換氣良好", "燈光愈暗愈好", "有良好隔音設備", "音響效果良好"], "answer": 1 },
+            { "id": 185, "question": "圍在頸上毛巾基於何種因素", "options": ["道德因素", "安全因素", "衛生因素", "金錢因素"], "answer": 3 },
+            { "id": 186, "question": "理燙髮美容業從業人員患有傳染病時", "options": ["可一方面治療一方面從業", "保護得當，應可繼續從業", "覺得舒服時，可繼續從業", "停止從業"], "answer": 4 },
+            { "id": 187, "question": "沖水時，如何測試水溫？", "options": ["以手腕內側測試", "以手背測試", "用顧客的頭皮測試", "在顧客的頭髮上測試"], "answer": 1 },
+            { "id": 188, "question": "頭髮受損者保養應選用", "options": ["護髮油", "酒精", "面霜", "膠水"], "answer": 1 },
+            { "id": 189, "question": "配合電鉗使用的梳子應為", "options": ["電木梳", "金屬梳", "塑膠梳", "鬃毛梳"], "answer": 1 },
+            { "id": 190, "question": "藍色或綠色的色調，我們稱為", "options": ["對比調", "寒色調", "暖色調", "濁色調"], "answer": 2 },
+            { "id": 191, "question": "紫外線消毒法為一種", "options": ["物理消毒法", "化學消毒法", "超音波消毒法", "核能消毒法"], "answer": 1 },
+            { "id": 192, "question": "在標準冷燙捲，第一區時應向前拉出與頭皮成幾度", "options": ["60°", "80°", "100°", "120°"], "answer": 4 },
+            { "id": 193, "question": "為了促進血液循環，洗髮應以", "options": ["手抓式", "抓洗器", "按摩式", "沒目的亂抓"], "answer": 3 },
+            { "id": 194, "question": "當色素消失而形成了空間，頭髮變成為", "options": ["黑色", "棕色", "紅色", "灰白色"], "answer": 4 },
+            { "id": 195, "question": "吹髮時最好", "options": ["一大束", "不分區", "隨自己意思", "分區髮片慢慢放下來吹"], "answer": 4 },
+            { "id": 196, "question": "經常使用電鉗整髮易造成", "options": ["髮質變好", "髮質容易乾燥", "髮質變細", "髮質變粗"], "answer": 2 },
+            { "id": 197, "question": "洗髮劑的選擇原則，何者錯誤？", "options": ["泡沫柔細", "價格越貴，品質越好", "洗後頭髮有光澤與濕潤感", "容易沖洗乾淨，不殘留"], "answer": 2 },
+            { "id": 198, "question": "處理頭髮分叉的最好方法是", "options": ["修剪", "用冷燙液再燙一次", "擦些護髮霜即可", "只要注意營養即可"], "answer": 1 },
+            { "id": 199, "question": "關於編髮工具的維護，何者錯誤？", "options": ["橡皮筋使用後清洗乾淨，置於太陽下曝曬消毒", "尖尾梳使用後，應梳子上的髮絲去除", "罐裝髮膠須保持瓶口的清潔", "髮夾須置於乾燥處保存"], "answer": 1 },
+            { "id": 200, "question": "冷燙紙應採用", "options": ["塑膠紙", "鋁鉑紙", "西卡紙", "棉紙"], "answer": 4 }
+        ];
+
+        // ----------------------------------------------------------------
+        // 2. 測驗狀態與核心邏輯
+        // ----------------------------------------------------------------
+        let selectedQuestions = [];
+        let currentQuestionIndex = 0;
+        let correctCount = 0;
+        const totalQuestions = 20;
+
+        const quizArea = document.getElementById('quiz-area');
+        const resultsArea = document.getElementById('results-area');
+        const startBtn = document.getElementById('start-btn');
+        const historyList = document.getElementById('history-list');
+
+        // 初始化：載入歷史成績
+        document.addEventListener('DOMContentLoaded', loadHistory);
+
+        // Fisher-Yates (Knuth) shuffle algorithm
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        /**
+         * 開始測驗：從題庫中隨機選出 20 題
+         */
+        function startQuiz() {
+            // 1. 隱藏結果區，顯示測驗區
+            resultsArea.style.display = 'none';
+            quizArea.style.display = 'block';
+
+            // 2. 初始化狀態
+            currentQuestionIndex = 0;
+            correctCount = 0;
+
+            // 3. 隨機選題 (洗牌並選前 20 題)
+            shuffleArray(questionsData);
+            selectedQuestions = questionsData.slice(0, totalQuestions);
+
+            // 4. 開始渲染第一道題目
+            renderQuestion();
+        }
+
+        /**
+         * 渲染當前題目到畫面上
+         */
+        function renderQuestion() {
+            if (currentQuestionIndex >= totalQuestions) {
+                showResults();
+                return;
+            }
+
+            const q = selectedQuestions[currentQuestionIndex];
+
+            // 構建題目內容
+            let html = `
+                <div id="progress">第 ${currentQuestionIndex + 1} / ${totalQuestions} 題</div>
+                <div class="question-text">Q${currentQuestionIndex + 1}: ${q.question}</div>
+                <div class="options">
+            `;
+
+            // 構建選項按鈕
+            q.options.forEach((option, index) => {
+                // 將選項編號 (1, 2, 3, 4) 作為傳給 handleAnswer 的參數
+                const optionNumber = index + 1; 
+                html += `<button onclick="handleAnswer(this, ${optionNumber})">${optionNumber}. ${option}</button>`;
+            });
+
+            html += `
+                </div>
+                <div id="feedback"></div>
+                <button id="next-btn" style="display:none;" onclick="nextQuestion()">下一題</button>
+            `;
+
+            quizArea.innerHTML = html;
+        }
+
+        /**
+         * 處理用戶點擊選項的邏輯
+         * @param {HTMLElement} clickedButton - 被點擊的按鈕元素
+         * @param {number} selectedOption - 被選的選項編號 (1, 2, 3, 4)
+         */
+        function handleAnswer(clickedButton, selectedOption) {
+            const currentQuestion = selectedQuestions[currentQuestionIndex];
+            const correctOptionNumber = currentQuestion.answer;
+            const optionsDiv = clickedButton.parentNode;
+            const feedbackDiv = document.getElementById('feedback');
+            const nextBtn = document.getElementById('next-btn');
+
+            // 禁用所有按鈕防止重複點擊
+            Array.from(optionsDiv.children).forEach(btn => btn.disabled = true);
+
+            if (selectedOption === correctOptionNumber) {
+                correctCount++;
+                clickedButton.classList.add('correct');
+                feedbackDiv.innerHTML = '<span style="color:#4caf50;">✅ 恭喜你，回答正確！</span>';
+            } else {
+                clickedButton.classList.add('incorrect');
+                feedbackDiv.innerHTML = `<span style="color:#f44336;">❌ 回答錯誤。</span> 正確答案是：<span style="color:#4caf50;">${correctOptionNumber}. ${currentQuestion.options[correctOptionNumber - 1]}</span>`;
+
+                // 高亮顯示正確答案
+                Array.from(optionsDiv.children).forEach((btn, index) => {
+                    if (index + 1 === correctOptionNumber) {
+                        btn.classList.add('correct');
+                    }
+                });
+            }
+
+            // 顯示下一題按鈕
+            nextBtn.style.display = 'block';
+        }
+
+        /**
+         * 進入下一道題目
+         */
+        function nextQuestion() {
+            currentQuestionIndex++;
+            renderQuestion();
+        }
+
+        /**
+         * 測驗結束，顯示結果並儲存成績
+         */
+        function showResults() {
+            quizArea.style.display = 'none';
+            resultsArea.style.display = 'block';
+
+            const score = correctCount * (100 / totalQuestions);
+            const scoreText = `答對 ${correctCount} / ${totalQuestions} 題，總分：${score.toFixed(0)} 分！`;
+            document.getElementById('final-score').innerText = scoreText;
+
+            // 儲存成績
+            saveHistory(correctCount, score.toFixed(0));
+        }
+        
+        // ----------------------------------------------------------------
+        // 3. 成績歷史紀錄功能
+        // ----------------------------------------------------------------
+        
+        /**
+         * 儲存單次成績到 Local Storage
+         * @param {number} count - 答對題數
+         * @param {number} score - 總分
+         */
+        function saveHistory(count, score) {
+            const history = getHistory();
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('zh-TW', {
+                year: 'numeric', month: '2-digit', day: '2-digit', 
+                hour: '2-digit', minute: '2-digit'
+            });
+
+            const newRecord = {
+                date: dateStr,
+                correctCount: count,
+                score: score
+            };
+
+            history.unshift(newRecord); // 新成績放最前面
+            localStorage.setItem('meifaQuizHistory', JSON.stringify(history));
+            loadHistory(); // 更新顯示
+        }
+
+        /**
+         * 從 Local Storage 讀取歷史成績
+         * @returns {Array} 歷史成績陣列
+         */
+        function getHistory() {
+            const historyJson = localStorage.getItem('meifaQuizHistory');
+            return historyJson ? JSON.parse(historyJson) : [];
+        }
+
+        /**
+         * 載入並顯示歷史成績列表
+         */
+        function loadHistory() {
+            const history = getHistory();
+            historyList.innerHTML = ''; // 清空列表
+            
+            if (history.length === 0) {
+                historyList.innerHTML = '<li>尚無測驗紀錄。</li>';
+                return;
+            }
+
+            let highestScore = 0;
+            
+            history.forEach((record, index) => {
+                if (parseInt(record.score) > highestScore) {
+                    highestScore = parseInt(record.score);
+                }
+
+                const listItem = document.createElement('li');
+                listItem.innerHTML = `
+                    <span>${record.date}</span>
+                    <span>答對 ${record.correctCount} 題，得分：${record.score} 分 
+                    ${parseInt(record.score) === highestScore && index === 0 ? '🏆' : ''}</span>
+                `;
+                historyList.appendChild(listItem);
+            });
+            
+            // 可選：在歷史區域的標題或開頭顯示最高分
+            const bestScoreElement = document.createElement('h3');
+            bestScoreElement.style.color = '#e91e63';
+            bestScoreElement.innerText = `目前最高分：${highestScore} 分`;
+            historyList.prepend(bestScoreElement);
+        }
+
+    </script>
+</body>
+</html>
